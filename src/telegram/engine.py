@@ -1,4 +1,5 @@
 from aiogram import Dispatcher, Bot, Router
+from loguru import logger
 
 
 class BotRunner:
@@ -15,6 +16,9 @@ class BotRunner:
     async def run(self) -> None:
         self._register_routers()
 
+        bot_info = await self._bot.get_me()
+        logger.info("Бот @{} запущен", bot_info.username)
+
         try:
             await self._dp.start_polling(
                 self._bot,
@@ -25,6 +29,12 @@ class BotRunner:
 
     def _register_routers(self) -> None:
         self._dp.include_routers(*self._routers)
+        logger.info(
+            "Зарегистрировано роутеров: {} ({})",
+            len(self._routers),
+            ", ".join(router.name for router in self._routers),
+        )
 
     async def _shutdown(self) -> None:
         await self._bot.session.close()
+        logger.info("Бот остановлен, ресурсы освобождены")

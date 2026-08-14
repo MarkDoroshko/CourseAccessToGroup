@@ -2,7 +2,9 @@ import asyncio
 
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import SimpleEventIsolation
+from loguru import logger
 
+from src.logging_config import setup_logging
 from src.settings import settings
 from src.telegram.engine import BotRunner
 from src.telegram.factories import BotFactory
@@ -17,4 +19,9 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    setup_logging()
+
+    try:
+        asyncio.run(main())
+    except (KeyboardInterrupt, SystemExit):
+        logger.info("Бот остановлен вручную")
