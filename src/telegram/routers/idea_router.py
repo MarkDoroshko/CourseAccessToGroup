@@ -2,8 +2,7 @@ from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
-from keyboards import *
-from states import CreateIdeaState
+from src.telegram.utils import CreateIdeaState, inline_go_to_menu, IdeaCallback, inline_cancel
 
 ideas: dict[str, str] = {}
 

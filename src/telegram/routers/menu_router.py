@@ -3,8 +3,7 @@ from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery
 
-from callback_data import MenuCallback
-from keyboards import inline_menu
+from src.telegram.utils import MenuCallback, inline_menu
 
 router: Router = Router(name="menu")
 

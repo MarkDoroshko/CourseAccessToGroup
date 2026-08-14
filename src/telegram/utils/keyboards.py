@@ -1,6 +1,6 @@
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-from callback_data import MenuCallback, IdeaCallback
+from src.telegram.utils import MenuCallback, IdeaCallback
 
 
 def inline_menu() -> InlineKeyboardMarkup:
