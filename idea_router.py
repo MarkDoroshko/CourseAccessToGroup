@@ -10,7 +10,7 @@ ideas: dict[str, str] = {}
 router: Router = Router(name="idea")
 
 
-@router.callback_query(F.data == "view_ideas")
+@router.callback_query(IdeaCallback.filter(F.action == "view"))
 async def handle_view_ideas(call: CallbackQuery) -> None:
     await call.answer()
 
@@ -18,7 +18,7 @@ async def handle_view_ideas(call: CallbackQuery) -> None:
     await call.message.edit_text(text=message, reply_markup=inline_go_to_menu())
 
 
-@router.callback_query(F.data == "create_idea")
+@router.callback_query(IdeaCallback.filter(F.action == "create"))
 async def handle_create_idea(call: CallbackQuery, state: FSMContext) -> None:
     await call.answer()
 
