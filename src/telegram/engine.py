@@ -2,6 +2,7 @@ from aiogram import Dispatcher, Bot, Router, BaseMiddleware
 from loguru import logger
 
 from src.database import init_db, close_db
+from src.scheduler import Scheduler
 
 # Наблюдатели диспетчера, на которые вешаются мидлвари из MIDDLEWARES.
 MIDDLEWARE_OBSERVERS = ("message", "callback_query")
@@ -13,12 +14,14 @@ class BotRunner:
             bot: Bot,
             dp: Dispatcher,
             routers: tuple[Router, ...],
-            middlewares: tuple[BaseMiddleware, ...] = ()
+            middlewares: tuple[BaseMiddleware, ...] = (),
+            scheduler: Scheduler | None = None
     ) -> None:
         self._bot = bot
         self._dp = dp
         self._routers = routers
         self._middlewares = middlewares
+        self._scheduler = scheduler
 
     async def run(self) -> None:
         self._register_middlewares()
@@ -29,6 +32,9 @@ class BotRunner:
 
         try:
             await init_db()
+
+            if self._scheduler is not None:
+                self._scheduler.start()
 
             await self._dp.start_polling(
                 self._bot,
@@ -53,7 +59,11 @@ class BotRunner:
         )
 
     async def _shutdown(self) -> None:
+        if self._scheduler is not None:
+            self._scheduler.shutdown()
+
         await close_db()
+        await self._dp.storage.close()
         await self._bot.session.close()
 
         logger.info("Бот остановлен, ресурсы освобождены")

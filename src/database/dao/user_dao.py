@@ -21,3 +21,7 @@ class UserDao:
             await user.save(update_fields=changed)
 
         return user
+
+    @staticmethod
+    async def get_all() -> list[User]:
+        return await User.all()

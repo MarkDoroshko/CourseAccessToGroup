@@ -6,3 +6,4 @@ asyncpg==0.31.0
 tortoise-orm==1.1.8
 redis==8.1.0
 aerich==0.10.0
+apscheduler==3.11.3

@@ -7,6 +7,7 @@ from aiogram.fsm.storage.redis import RedisStorage
 from loguru import logger
 
 from src.logging_config import setup_logging
+from src.scheduler import Scheduler
 from src.settings import settings
 from src.telegram.engine import BotRunner
 from src.telegram.factories import BotFactory
@@ -27,7 +28,7 @@ async def main() -> None:
     bot: Bot = BotFactory(token=settings.TOKEN, proxy=settings.PROXY).create_bot()
     dp = Dispatcher(storage=_get_storage(), events_isolation=SimpleEventIsolation())
 
-    await BotRunner(bot, dp, ROUTERS, MIDDLEWARES).run()
+    await BotRunner(bot, dp, ROUTERS, MIDDLEWARES, Scheduler(bot)).run()
 
 
 if __name__ == "__main__":
