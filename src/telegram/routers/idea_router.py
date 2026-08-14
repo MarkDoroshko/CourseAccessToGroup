@@ -3,9 +3,8 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 from loguru import logger
 
-from src.database import Idea
-from src.database.dao.idea_dao import IdeaDao
-from src.database.dao.user_dao import UserDao
+from src.database import Idea, User
+from src.database import IdeaDao
 from src.res import Texts
 from src.telegram.utils import CreateIdeaState, inline_go_to_menu, IdeaCallback, reply_cancel
 
@@ -39,7 +38,7 @@ async def handle_author_name(message: Message, state: FSMContext) -> None:
 
 
 @router.message(CreateIdeaState.waiting_idea_text, F.text)
-async def handle_idea_text(message: Message, state: FSMContext) -> None:
+async def handle_idea_text(message: Message, state: FSMContext, user: User) -> None:
     data = await state.get_data()
 
     author_name: str | None = data.get("author_name")
@@ -51,7 +50,6 @@ async def handle_idea_text(message: Message, state: FSMContext) -> None:
 
     await state.clear()
 
-    user = await UserDao.get_or_create(telegram_id=message.from_user.id)
     await IdeaDao.create(text=idea_text, author=author_name, creator=user)
 
     await message.answer(text=Texts.SUCCESSFULLY_IDEA_CREATE, reply_markup=inline_go_to_menu())

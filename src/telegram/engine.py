@@ -1,7 +1,10 @@
-from aiogram import Dispatcher, Bot, Router
+from aiogram import Dispatcher, Bot, Router, BaseMiddleware
 from loguru import logger
 
 from src.database import init_db, close_db
+
+# Наблюдатели диспетчера, на которые вешаются мидлвари из MIDDLEWARES.
+MIDDLEWARE_OBSERVERS = ("message", "callback_query")
 
 
 class BotRunner:
@@ -9,13 +12,16 @@ class BotRunner:
             self,
             bot: Bot,
             dp: Dispatcher,
-            routers: tuple[Router, ...]
+            routers: tuple[Router, ...],
+            middlewares: tuple[BaseMiddleware, ...] = ()
     ) -> None:
         self._bot = bot
         self._dp = dp
         self._routers = routers
+        self._middlewares = middlewares
 
     async def run(self) -> None:
+        self._register_middlewares()
         self._register_routers()
 
         bot_info = await self._bot.get_me()
@@ -30,6 +36,13 @@ class BotRunner:
             )
         finally:
             await self._shutdown()
+
+    def _register_middlewares(self) -> None:
+        for middleware in self._middlewares:
+            for observer_name in MIDDLEWARE_OBSERVERS:
+                getattr(self._dp, observer_name).outer_middleware(middleware)
+
+        logger.info("Подключено мидлварей: {}", len(self._middlewares))
 
     def _register_routers(self) -> None:
         self._dp.include_routers(*self._routers)

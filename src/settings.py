@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     POSTGRES_HOST_PORT: int = 5432
 
     # --- Прочее ---
+    THROTTLE_RATE: float = 0.5
     TIMEZONE: str = "UTC"
 
     @property

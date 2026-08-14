@@ -9,13 +9,14 @@ from src.settings import settings
 from src.telegram.engine import BotRunner
 from src.telegram.factories import BotFactory
 from src.telegram.routers import ROUTERS
+from src.telegram.middlewares import MIDDLEWARES
 
 
 async def main() -> None:
     bot: Bot = BotFactory(token=settings.TOKEN, proxy=settings.PROXY).create_bot()
     dp = Dispatcher(events_isolation=SimpleEventIsolation())
 
-    await BotRunner(bot, dp, ROUTERS).run()
+    await BotRunner(bot, dp, ROUTERS, MIDDLEWARES).run()
 
 
 if __name__ == "__main__":
