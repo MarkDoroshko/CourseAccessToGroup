@@ -1,26 +1,29 @@
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
 
+from src.telegram.factories import MarkupFactory
 from src.telegram.utils import MenuCallback, IdeaCallback
 
 
 def inline_menu() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="View ideas", callback_data=IdeaCallback(action="view").pack())],
-            [InlineKeyboardButton(text="Create Idea", callback_data=IdeaCallback(action="create").pack())]
-        ]
+    return MarkupFactory.inline_markup(
+        buttons=[
+            InlineKeyboardButton(text="View ideas", callback_data=IdeaCallback(action="view").pack()),
+            InlineKeyboardButton(text="Create Idea", callback_data=IdeaCallback(action="create").pack())
+        ],
+        adjust=1
     )
+
 
 def inline_go_to_menu() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="В меню", callback_data=MenuCallback(action="back").pack())]
-        ]
+    return MarkupFactory.inline_markup(
+        buttons=[InlineKeyboardButton(text="В меню", callback_data=MenuCallback(action="back").pack())]
     )
 
-def inline_cancel() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="Отменить", callback_data=MenuCallback(action="cancel").pack())]
-        ]
+
+def reply_cancel(placeholder: str | None = None) -> ReplyKeyboardMarkup:
+    return MarkupFactory.keyboard_markup(
+        buttons=[KeyboardButton(text="Отменить")],
+        resize_keyboard=True,
+        one_time_keyboard=True,
+        placeholder=placeholder
     )

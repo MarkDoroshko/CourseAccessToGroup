@@ -9,7 +9,9 @@ router: Router = Router(name="menu")
 
 
 @router.message(Command("start"))
-async def handle_start_command(message: Message) -> None:
+async def handle_start_command(message: Message, state: FSMContext) -> None:
+    await state.clear()
+
     await message.answer(text="Добро пожаловать в идеи. Выбери действие:", reply_markup=inline_menu())
 
 
@@ -20,7 +22,6 @@ async def handle_go_to_menu(call: CallbackQuery) -> None:
     await call.message.edit_text(text="Добро пожаловать в идеи. Выбери действие:", reply_markup=inline_menu())
 
 
-@router.callback_query(MenuCallback.filter(F.action == "cancel"))
-async def handle_cancel(call: CallbackQuery, state: FSMContext) -> None:
-    await state.clear()
-    await handle_go_to_menu(call)
+@router.message(F.text == "Отменить")
+async def handle_cancel(message: Message, state: FSMContext) -> None:
+    await handle_start_command(message, state)
