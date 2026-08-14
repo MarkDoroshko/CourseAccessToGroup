@@ -1,6 +1,8 @@
 from aiogram import Dispatcher, Bot, Router
 from loguru import logger
 
+from src.database import init_db, close_db
+
 
 class BotRunner:
     def __init__(
@@ -20,6 +22,8 @@ class BotRunner:
         logger.info("Бот @{} запущен", bot_info.username)
 
         try:
+            await init_db()
+
             await self._dp.start_polling(
                 self._bot,
                 allowed_updates=self._dp.resolve_used_update_types(),
@@ -36,5 +40,7 @@ class BotRunner:
         )
 
     async def _shutdown(self) -> None:
+        await close_db()
         await self._bot.session.close()
+
         logger.info("Бот остановлен, ресурсы освобождены")

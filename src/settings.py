@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     POSTGRES_DB: str = "postgres"
     POSTGRES_HOST_PORT: int = 5432
 
+    # --- Прочее ---
+    TIMEZONE: str = "UTC"
+
     @property
     def database_url(self) -> str:
         return (
