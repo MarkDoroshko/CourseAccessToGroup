@@ -8,4 +8,4 @@ class IdeaDao:
 
     @staticmethod
     async def gel_all() -> list[Idea]:
-        return await Idea.all().select_related("creator").order_by("-createdAt")
+        return await Idea.all().select_related("creator").order_by("-created_at")

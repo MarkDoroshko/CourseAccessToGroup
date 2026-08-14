@@ -1,10 +1,12 @@
 from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
+from loguru import logger
 
+from src.database import Idea
+from src.database.dao.idea_dao import IdeaDao
+from src.database.dao.user_dao import UserDao
 from src.telegram.utils import CreateIdeaState, inline_go_to_menu, IdeaCallback, reply_cancel
-
-ideas: dict[str, str] = {}
 
 router: Router = Router(name="idea")
 
@@ -13,8 +15,9 @@ router: Router = Router(name="idea")
 async def handle_view_ideas(call: CallbackQuery) -> None:
     await call.answer()
 
-    message = '\n'.join([f"{author_name}: {idea}" for author_name, idea in ideas.items()]) if ideas else 'Нет идей'
-    await call.message.edit_text(text=message, reply_markup=inline_go_to_menu())
+    ideas = await IdeaDao.gel_all()
+
+    await call.message.edit_text(text=_format_ideas_text(ideas), reply_markup=inline_go_to_menu())
 
 
 @router.callback_query(IdeaCallback.filter(F.action == "create"))
@@ -37,10 +40,26 @@ async def handle_author_name(message: Message, state: FSMContext) -> None:
 @router.message(CreateIdeaState.waiting_idea_text, F.text)
 async def handle_idea_text(message: Message, state: FSMContext) -> None:
     data = await state.get_data()
-    author_name = data.get("author_name")
+
+    author_name: str | None = data.get("author_name")
+    idea_text = message.text
+    if author_name is None or idea_text is None:
+        logger.warning("Author name or idea text is None!")
+        await message.answer(text="Произошла какая-то ошибка")
+        return
 
     await state.clear()
 
-    ideas[author_name] = message.text
+    user = await UserDao.get_or_create(telegram_id=message.from_user.id)
+    await IdeaDao.create(text=idea_text, author=author_name, creator=user)
 
     await message.answer(text="Идея успешно сохранена.", reply_markup=inline_go_to_menu())
+
+
+def _format_ideas_text(ideas: list[Idea]) -> str:
+    if not ideas: return "Пока нет идей."
+
+    text = "<b>Список идей</b>\n\n"
+    for idea in ideas:
+        text = text + f"{idea.author} — {idea.text}\n"
+    return text
