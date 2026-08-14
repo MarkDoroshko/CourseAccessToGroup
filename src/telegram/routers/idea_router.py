@@ -6,6 +6,7 @@ from loguru import logger
 from src.database import Idea
 from src.database.dao.idea_dao import IdeaDao
 from src.database.dao.user_dao import UserDao
+from src.res import Texts
 from src.telegram.utils import CreateIdeaState, inline_go_to_menu, IdeaCallback, reply_cancel
 
 router: Router = Router(name="idea")
@@ -25,7 +26,7 @@ async def handle_create_idea(call: CallbackQuery, state: FSMContext) -> None:
     await call.answer()
     await call.message.delete()
 
-    await call.message.answer(text='Введите имя автора:', reply_markup=reply_cancel("Иван Иванов"))
+    await call.message.answer(text=Texts.ENTER_IDEA_AUTHOR, reply_markup=reply_cancel(Texts.PLACEHOLDER_ENTER_IDEA_AUTHOR))
     await state.set_state(CreateIdeaState.waiting_author_name)
 
 
@@ -33,7 +34,7 @@ async def handle_create_idea(call: CallbackQuery, state: FSMContext) -> None:
 async def handle_author_name(message: Message, state: FSMContext) -> None:
     await state.update_data(author_name=message.text)
 
-    await message.answer(text="Введите текст идеи:", reply_markup=reply_cancel("Курс по разработке Telegram-ботов"))
+    await message.answer(text=Texts.ENTER_IDEA_TEXT, reply_markup=reply_cancel(Texts.PLACEHOLDER_ENTER_IDEA_TEXT))
     await state.set_state(CreateIdeaState.waiting_idea_text)
 
 
@@ -45,7 +46,7 @@ async def handle_idea_text(message: Message, state: FSMContext) -> None:
     idea_text = message.text
     if author_name is None or idea_text is None:
         logger.warning("Author name or idea text is None!")
-        await message.answer(text="Произошла какая-то ошибка")
+        await message.answer(text=Texts.SOME_ERROR)
         return
 
     await state.clear()
@@ -53,13 +54,11 @@ async def handle_idea_text(message: Message, state: FSMContext) -> None:
     user = await UserDao.get_or_create(telegram_id=message.from_user.id)
     await IdeaDao.create(text=idea_text, author=author_name, creator=user)
 
-    await message.answer(text="Идея успешно сохранена.", reply_markup=inline_go_to_menu())
+    await message.answer(text=Texts.SUCCESSFULLY_IDEA_CREATE, reply_markup=inline_go_to_menu())
 
 
 def _format_ideas_text(ideas: list[Idea]) -> str:
-    if not ideas: return "Пока нет идей."
+    if not ideas: return Texts.EMPTY_IDEAS_LIST
 
-    text = "<b>Список идей</b>\n\n"
-    for idea in ideas:
-        text = text + f"{idea.author} — {idea.text}\n"
-    return text
+    ideas_text = '\n'.join([f"{idea.author} — {idea.text}" for idea in ideas])
+    return Texts.IDEAS_LIST.format(ideas=ideas_text)
