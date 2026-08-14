@@ -4,3 +4,4 @@ pydantic-settings==2.15.0
 loguru==0.7.3
 asyncpg==0.31.0
 tortoise-orm==1.1.8
+redis==8.1.0

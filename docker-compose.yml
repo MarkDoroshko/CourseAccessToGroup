@@ -19,6 +19,19 @@ services:
     networks:
       - bot_net
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+      - bot_net
+
   bot:
     build:
       context: ./
@@ -26,6 +39,8 @@ services:
     env_file: .env
     depends_on:
       database:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     logging:
       driver: "json-file"
@@ -40,3 +55,4 @@ networks:
 
 volumes:
   pg_data:
+  redis_data:

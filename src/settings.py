@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     POSTGRES_DB: str = "postgres"
     POSTGRES_HOST_PORT: int = 5432
 
+    # --- Redis (FSM storage). Если не задан — используется MemoryStorage ---
+    REDIS_HOST: str | None = None
+    REDIS_PORT: int | None = None
+
     # --- Прочее ---
     THROTTLE_RATE: float = 0.5
     TIMEZONE: str = "UTC"
@@ -31,6 +35,12 @@ class Settings(BaseSettings):
             f"postgres://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
             f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
         )
+
+    @property
+    def redis_url(self) -> str | None:
+        if not self.REDIS_HOST:
+            return None
+        return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}"
 
 
 settings = Settings()  # type: ignore[call-arg]
