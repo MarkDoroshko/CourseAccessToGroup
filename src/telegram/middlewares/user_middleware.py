@@ -3,6 +3,7 @@ from typing import Any, Awaitable, Callable
 from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject, User as TelegramUser
 
+from src.res import Texts
 from src.database import User, UserDao
 
 
@@ -24,5 +25,17 @@ class UserMiddleware(BaseMiddleware):
             full_name=tg_user.full_name,
         )
 
+        if user.is_banned:
+            await self._notify_banned(event)
+            return None
+
         data["user"] = user
         return await handler(event, data)
+
+    @staticmethod
+    async def _notify_banned(event: TelegramObject) -> None:
+        message = getattr(event, "message", None) or event
+        answer = getattr(message, "answer", None)
+
+        if callable(answer):
+            await answer(Texts.BANNED)

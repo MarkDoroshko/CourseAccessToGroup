@@ -1,6 +1,8 @@
 class ButtonTexts:
-    CANCEL = "Отменить"
-    GO_TO_MENU = "В меню"
+    GO_TO_GROUP = "Перейти в группу"
 
-    VIEW_IDEAS = "Смотреть идеи"
-    CREATE_IDEA = "Создать идею"
+    CONFIRM_RECEIPT = "Подтвердить"
+    REJECT_RECEIPT = "Отклонить"
+
+    PAYMENT = "Перейти к оплате"
+    CANCEL = "Отмена"

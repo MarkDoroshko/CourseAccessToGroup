@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     TOKEN: str
     PROXY: str | None = None
 
+    ADMIN_ID: int | None = None
+    LINK_GROUP: str
+    ID_GROUP: int
+
     # --- PostgreSQL ---
     POSTGRES_HOST: str = "database"
     POSTGRES_PORT: int = 5432
@@ -28,6 +32,8 @@ class Settings(BaseSettings):
     # --- Прочее ---
     THROTTLE_RATE: float = 0.5
     TIMEZONE: str = "UTC"
+
+    PAYMENT_URL: str
 
     @property
     def database_url(self) -> str:

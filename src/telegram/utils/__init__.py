@@ -1,3 +1,3 @@
-from .callback_data import IdeaCallback, MenuCallback
-from .states import CreateIdeaState
+from .callback_data import SelectTariffCallback, MenuCallback, ProcessingReceiptCallback
+from .states import ReceiptState
 from .keyboards import *

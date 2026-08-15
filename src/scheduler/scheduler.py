@@ -1,10 +1,14 @@
-"""Пауза между сообщениями обхода — держим лимит ~20 сообщений/сек, как в рассылке админа."""
+import asyncio
+
 from aiogram import Bot
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from loguru import logger
 
-from src.database.dao.user_dao import UserDao
+from src.res import Texts
+from src.database import UserDao, SubscriptionHistoryDao, User
 from src.settings import settings
+
+NOTIFY_DELAY = 0.05
 
 
 class Scheduler:
@@ -23,17 +27,44 @@ class Scheduler:
             logger.info("Планировщик остановлен")
 
     def _register_jobs(self) -> None:
-        self._scheduler.add_job(self._mailing, trigger="cron", hour=13, minute=33)
+        self._scheduler.add_job(self._check_subscriptions, trigger="cron", hour=13, minute=51)
 
     # ------------------------------------------------------------------ #
     # Задачи                                                             #
     # ------------------------------------------------------------------ #
 
-    async def _mailing(self) -> None:
-        users = await UserDao.get_all()
-
-        for user in users:
+    async def _check_subscriptions(self) -> None:
+        for user in await UserDao.get_expired():
             try:
-                await self._bot.send_message(chat_id=user.telegram_id, text="Test mailing!")
+                await SubscriptionHistoryDao.archive(
+                    user=user,
+                    tariff=user.active_tariff,
+                    started_at=user.subscription_started_at,
+                    ended_at=user.subscription_ends_at
+                )
             except Exception as e:
-                logger.error(f"Ошибка при отправке рассылки: {e}")
+                logger.warning(f"Истечение подписки: не архивировано для {user.telegram_id} — {e}")
+
+            await self._exclude_from_group(user)
+            await UserDao.end_subscription(user)
+            await self._notify(user, Texts.SUBSCRIPTION_EXPIRED)
+
+    # ------------------------------------------------------------------ #
+    # Вспомогательное                                                     #
+    # ------------------------------------------------------------------ #
+
+    async def _exclude_from_group(self, user: User) -> None:
+        try:
+            await self._bot.ban_chat_member(chat_id=settings.ID_GROUP, user_id=user.telegram_id)
+        except Exception as error:
+            logger.error(f"Истечение подписки: не исключён из группы {user.telegram_id} — {error}")
+
+    async def _notify(self, user: User, text: str) -> None:
+        if user.is_banned:
+            return
+        try:
+            await self._bot.send_message(chat_id=user.telegram_id, text=text)
+        except Exception as error:
+            logger.warning(f"Уведомление не доставлено {user.telegram_id} — {error}")
+        finally:
+            await asyncio.sleep(NOTIFY_DELAY)
